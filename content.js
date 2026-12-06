@@ -265,6 +265,21 @@
   // After the extension is reloaded/updated, scripts already on the page lose their
   // connection to it (chrome.runtime.id becomes undefined). Detect that instead of failing silently.
   const extensionAlive = () => { try { return Boolean(chrome.runtime?.id); } catch { return false; } };
+  // Send a request to the background worker, but never wait forever: if the worker
+  // was stopped or the reply is lost, the panel would otherwise stay stuck as "busy".
+  function askBackground(message) {
+    if (!extensionAlive()) return Promise.reject(new Error(REFRESH_MESSAGE));
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("ط did not respond. Refresh this page and try again.")), 40000);
+    });
+    const request = Promise.resolve().then(() => chrome.runtime.sendMessage(message)).catch(error => {
+      const text = String(error?.message || "");
+      if (!extensionAlive() || /context invalidated|receiving end does not exist|message port closed/i.test(text)) throw new Error(REFRESH_MESSAGE);
+      throw error;
+    });
+    return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+  }
   async function rewrite(mode, spokenText = null) {
     if (busy || !target?.isConnected) return;
     const field = target;
