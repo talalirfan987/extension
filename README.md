@@ -162,3 +162,12 @@ Speech API references: [SpeechRecognition.start](https://developer.mozilla.org/e
 The extension is now named **ط** (the first letter of طلال). Reload it in Chrome and refresh existing website tabs. A compact button appears at the bottom-right of regular HTTP/HTTPS pages. Click it to open the assistant even when there is no editable field: its own draft box supports translation, same-language correction, Urdu voice input and copying the result. Focusing a supported page editor switches back to editing that field. Closing the assistant leaves the launcher available. Existing settings remain saved.
 
 Chrome restricts injection on internal pages (such as `chrome://`), the Chrome Web Store and some built-in viewers. Website access must be allowed in the extension's Chrome settings. Embedded frames show their assistant when an editable field is focused, avoiding duplicate launchers on every frame.
+
+
+## ط 1.4.1 — freeze fixes
+
+- If the extension is reloaded or updated while a website is open, the chat panel now says **“ط was updated or reloaded. Refresh this page (F5)”** instead of failing silently.
+- The chat panel can no longer stay stuck on loading: it shows an error if no reply arrives within 40 seconds.
+- Translations keep working on Chrome setups where restricting storage access fails (for example, managed or policy-controlled Chrome).
+
+Reload ط at `chrome://extensions`, then refresh your open website tabs.
