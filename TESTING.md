@@ -15,6 +15,18 @@ node --test tests/popup.test.cjs
 
 Node is only needed for these developer tests. Installing and using the extension requires no Node or npm setup.
 
+### Optional browser smoke test
+
+`tests/browser-smoke.cjs` loads the unpacked extension in Playwright's Chromium on a local test page. It checks that the launcher appears, the panel opens, a missing or invalid key shows an error instead of freezing, and that after an extension reload the panel asks you to refresh the page. It is not part of `node --test`.
+
+```bash
+npm install playwright
+npx playwright install chromium
+node tests/browser-smoke.cjs
+```
+
+The invalid-key check sends one request with a fake key to Google. Screenshots are saved to your system temp folder under `tah-browser-smoke`.
+
 Coverage includes:
 
 - Manifest V3, required local assets, scoped permissions, and external-script restrictions.
