@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ط",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Translate Roman Urdu into English, or fix mistakes while keeping your language. Write directly in your chats.",
   "minimum_chrome_version": "114",
   "permissions": [

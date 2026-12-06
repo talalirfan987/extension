@@ -74,7 +74,8 @@ This is an illustration, not a recorded live API response. Exact wording varies.
 | `icons/icon16.png`, `icon32.png`, `icon48.png`, `icon128.png` | Bundled extension icons |
 | `README.md` | This installation and usage guide |
 | `TESTING.md` | Verification notes and manual acceptance checks |
-| `tests/popup.test.cjs` | Runnable offline regression tests using Node’s built-in test runner |
+| `tests/popup.test.cjs`, `tests/background.test.cjs` | Runnable offline regression tests using Node’s built-in test runner |
+| `tests/browser-smoke.cjs` | Optional Playwright browser test (see `TESTING.md`) |
 
 No API keys or example credentials are included. Supplying your own real key in Settings is the only credential setup required.
 
@@ -109,6 +110,9 @@ Chrome closes an action popup when you click outside it. Because this implementa
 | Copy fails | The extension selects the output. Press Ctrl+C or ⌘+C manually. |
 | Popup closes during conversion | Reopen it; the saved draft should be present. Keep it open for the next conversion. |
 | Code changes do not appear | Click the extension card’s Reload button at `chrome://extensions`, then reopen the popup. This resets temporary drafts. |
+| Chat panel says “ط was updated or reloaded” | Refresh the website tab (F5). Tabs opened before an update or reload lose their connection to the extension. |
+| “ط did not respond” | Refresh the website tab and try again. If it repeats, reload ط at `chrome://extensions`. |
+| Launcher button does not appear on websites | At `chrome://extensions` → ط → **Details**, set **Site access** to **On all sites**, then refresh the tab. Also check that Chrome is version 114 or later and that the ط card shows no **Errors** button. |
 
 To remove only your key, use **Settings → Remove key**. This removes the saved key from Chrome; it does not revoke the key at Google. Revoke it in AI Studio if needed. To uninstall, use **Remove** on the extension card at `chrome://extensions`.
 
@@ -158,3 +162,12 @@ Speech API references: [SpeechRecognition.start](https://developer.mozilla.org/e
 The extension is now named **ط** (the first letter of طلال). Reload it in Chrome and refresh existing website tabs. A compact button appears at the bottom-right of regular HTTP/HTTPS pages. Click it to open the assistant even when there is no editable field: its own draft box supports translation, same-language correction, Urdu voice input and copying the result. Focusing a supported page editor switches back to editing that field. Closing the assistant leaves the launcher available. Existing settings remain saved.
 
 Chrome restricts injection on internal pages (such as `chrome://`), the Chrome Web Store and some built-in viewers. Website access must be allowed in the extension's Chrome settings. Embedded frames show their assistant when an editable field is focused, avoiding duplicate launchers on every frame.
+
+
+## ط 1.4.1 — freeze fixes
+
+- If the extension is reloaded or updated while a website is open, the chat panel now says **“ط was updated or reloaded. Refresh this page (F5)”** instead of failing silently.
+- The chat panel can no longer stay stuck on loading: it shows an error if no reply arrives within 40 seconds.
+- Translations keep working on Chrome setups where restricting storage access fails (for example, managed or policy-controlled Chrome).
+
+Reload ط at `chrome://extensions`, then refresh your open website tabs.

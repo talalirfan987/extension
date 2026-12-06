@@ -6,7 +6,7 @@ const path = require('node:path');
 const code = fs.readFileSync(path.join(__dirname, '../background.js'), 'utf8');
 function setup(options = {}) {
   let listener; const calls = [];
-  const chrome = { runtime: { id: 'extension', onMessage: { addListener(fn) { listener = fn; } } }, storage: { local: { setAccessLevel: async () => {}, get: async () => options.saved || { 'bosscomm.apiKey': 'test-secret', 'bosscomm.model': 'gemini-test' } } } };
+  const chrome = { runtime: { id: 'extension', onMessage: { addListener(fn) { listener = fn; } } }, storage: { local: { setAccessLevel: 'accessLevel' in options ? options.accessLevel : async () => {}, get: async () => options.saved || { 'bosscomm.apiKey': 'test-secret', 'bosscomm.model': 'gemini-test' } } } };
   vm.runInNewContext(code, { chrome, AbortController, setTimeout, clearTimeout, fetch: async (...args) => { calls.push(args); return { ok: options.status ? false : true, status: options.status, json: async () => options.payload || { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'I am working.' }] } }] } }; } });
   return { calls, send: (text, sender = { id: 'extension', tab: { id: 1 }, frameId: 0 }, mode = 'translate') => new Promise(resolve => { if (listener({ type: 'bosscomm.correct', text, mode }, sender, resolve) !== true) resolve(undefined); }) };
 }
@@ -44,6 +44,11 @@ test('translation and correction have distinct language instructions', async () 
     const h = setup(); await h.send('mai kam kar rha hon', undefined, mode);
     const instruction = JSON.parse(h.calls[0][1].body).systemInstruction.parts[0].text;
     assert.match(instruction, mode === 'correct' ? /Roman Urdu stays Roman Urdu/ : mode === 'roman' ? /correct, natural Roman Urdu/ : /into clear, natural, grammatically correct English/);
+  }
+});
+test('storage access-level failures never block translations', async () => {
+  for (const accessLevel of [undefined, async () => { throw new Error('policy'); }, () => { throw new Error('sync'); }]) {
+    assert.equal((await setup({ accessLevel }).send('i working')).text, 'I am working.');
   }
 });
 test('unknown mode never starts a request', async () => {
