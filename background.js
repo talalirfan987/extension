@@ -1,5 +1,9 @@
 "use strict";
-const ready = chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+// Restrict storage to extension pages. Never let a failure here block translations:
+// on some Chrome setups (policies, older builds) this call can reject or be missing.
+const ready = Promise.resolve()
+  .then(() => chrome.storage.local.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" }))
+  .catch(() => {});
 const pending = new Set();
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !sender.tab || message?.type !== "bosscomm.correct") return;
