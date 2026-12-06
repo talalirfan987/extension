@@ -261,6 +261,10 @@
   }, true);
   document.addEventListener("input", event => { if (target && (event.target === target || target.contains(event.target))) reset(); }, true);
   $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
+  const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
+  // After the extension is reloaded/updated, scripts already on the page lose their
+  // connection to it (chrome.runtime.id becomes undefined). Detect that instead of failing silently.
+  const extensionAlive = () => { try { return Boolean(chrome.runtime?.id); } catch { return false; } };
   async function rewrite(mode, spokenText = null) {
     if (busy || !target?.isConnected) return;
     const field = target;
