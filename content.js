@@ -290,7 +290,7 @@
     if (spokenText !== null) { $("heard").textContent = spokenText; $("heard").hidden = false; }
     busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = true; $("status").textContent = mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
     try {
-      const response = await chrome.runtime.sendMessage({ type: "bosscomm.correct", text: source, mode });
+      const response = await askBackground({ type: "bosscomm.correct", text: source, mode });
       if (revision !== requestRevision || target !== field || !field.isConnected || read(field) !== snapshot) return;
       if (response?.error) throw new Error(response.error);
       if (!response?.text) throw new Error("No correction received. Try again.");
