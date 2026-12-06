@@ -109,6 +109,9 @@ Chrome closes an action popup when you click outside it. Because this implementa
 | Copy fails | The extension selects the output. Press Ctrl+C or ⌘+C manually. |
 | Popup closes during conversion | Reopen it; the saved draft should be present. Keep it open for the next conversion. |
 | Code changes do not appear | Click the extension card’s Reload button at `chrome://extensions`, then reopen the popup. This resets temporary drafts. |
+| Chat panel says “ط was updated or reloaded” | Refresh the website tab (F5). Tabs opened before an update or reload lose their connection to the extension. |
+| “ط did not respond” | Refresh the website tab and try again. If it repeats, reload ط at `chrome://extensions`. |
+| Launcher button does not appear on websites | At `chrome://extensions` → ط → **Details**, set **Site access** to **On all sites**, then refresh the tab. Also check that Chrome is version 114 or later and that the ط card shows no **Errors** button. |
 
 To remove only your key, use **Settings → Remove key**. This removes the saved key from Chrome; it does not revoke the key at Google. Revoke it in AI Studio if needed. To uninstall, use **Remove** on the extension card at `chrome://extensions`.
 
