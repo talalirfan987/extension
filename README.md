@@ -74,7 +74,8 @@ This is an illustration, not a recorded live API response. Exact wording varies.
 | `icons/icon16.png`, `icon32.png`, `icon48.png`, `icon128.png` | Bundled extension icons |
 | `README.md` | This installation and usage guide |
 | `TESTING.md` | Verification notes and manual acceptance checks |
-| `tests/popup.test.cjs` | Runnable offline regression tests using Node’s built-in test runner |
+| `tests/popup.test.cjs`, `tests/background.test.cjs` | Runnable offline regression tests using Node’s built-in test runner |
+| `tests/browser-smoke.cjs` | Optional Playwright browser test (see `TESTING.md`) |
 
 No API keys or example credentials are included. Supplying your own real key in Settings is the only credential setup required.
 
