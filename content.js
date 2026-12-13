@@ -297,6 +297,20 @@
     }
     if (target && (event.target === target || target.contains(event.target))) reset();
   }, true);
+  // "!!" on a page without a text box opens the assistant with its own writing box.
+  let lastBang = 0;
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("panel").hidden && (event.target === host || (target && editable(event.target) === target))) {
+      reset(); collapsePanel(); return;
+    }
+    if (event.key !== "!" || !topPage || event.isComposing || event.target === host || !$("panel").hidden) return;
+    // Never react to typing inside any input, including password and search fields.
+    if (event.target instanceof Element && (event.target.closest("input, textarea, select, [contenteditable]") || event.target.isContentEditable)) return;
+    const now = Date.now();
+    if (now - lastBang > 800) { lastBang = now; return; }
+    lastBang = 0; event.preventDefault();
+    target = $("scratch"); reset(); openPanel(); target.focus();
+  }, true);
   $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
   const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
   // After the extension is reloaded/updated, scripts already on the page lose their
