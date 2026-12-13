@@ -171,3 +171,15 @@ Chrome restricts injection on internal pages (such as `chrome://`), the Chrome W
 - Translations keep working on Chrome setups where restricting storage access fails (for example, managed or policy-controlled Chrome).
 
 Reload ط at `chrome://extensions`, then refresh your open website tabs.
+
+
+## ط 1.5.0 — open with the `!!` shortcut
+
+The assistant no longer appears on its own. There is no floating button, and focusing a text box does not open it.
+
+- **In a message box** (WhatsApp Web, email, any text field): type **`!!`**. The panel opens for that message, and the `!!` is removed from your text.
+- **On a page without a text box:** press **`!!`**. The panel opens with its own writing box.
+- **Close:** click anywhere outside the panel, press **Esc**, or click **×**.
+- **Alt + Shift + E / F / R** in a message box still open the panel and run that action directly.
+
+`!!` is ignored in password fields. Because `!!` is the shortcut, typing two exclamation marks at the end of a message will open the panel instead of keeping them.
