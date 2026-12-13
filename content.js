@@ -261,7 +261,42 @@
     // Remember the field, but only open the panel on the "!!" shortcut.
     if (field !== target) { target = field; reset(); if (open) openPanel(); }
   }, true);
-  document.addEventListener("input", event => { if (target && (event.target === target || target.contains(event.target))) reset(); }, true);
+
+  // "!!" shortcut: typing two exclamation marks opens the assistant.
+  const TRIGGER = "!!";
+  // Remove the "!!" the user just typed before the caret. Returns true if it was found.
+  function consumeTrigger(field) {
+    if ("value" in field) {
+      const end = field.selectionStart;
+      if (end == null || end !== field.selectionEnd || end < TRIGGER.length || field.value.slice(end - TRIGGER.length, end) !== TRIGGER) return false;
+      field.setSelectionRange(end - TRIGGER.length, end);
+      // execCommand keeps undo history and notifies frameworks (React etc.) like real typing.
+      if (!document.execCommand("delete")) {
+        field.setRangeText("", end - TRIGGER.length, end, "end");
+        field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+      }
+      return true;
+    }
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount !== 1 || !selection.isCollapsed) return false;
+    const node = selection.anchorNode, offset = selection.anchorOffset;
+    if (!node || node.nodeType !== Node.TEXT_NODE || !field.contains(node) || offset < TRIGGER.length || node.data.slice(offset - TRIGGER.length, offset) !== TRIGGER) return false;
+    selection.setBaseAndExtent(node, offset - TRIGGER.length, node, offset);
+    document.execCommand("delete");
+    return true;
+  }
+  document.addEventListener("input", event => {
+    if (event.target === host) return;
+    if (event.inputType === "insertText" && !event.isComposing && event.data?.includes("!")) {
+      const field = editable(event.target);
+      if (field && consumeTrigger(field)) {
+        target = field; reset(); openPanel();
+        $("status").textContent = "Choose an action for your message.";
+        return;
+      }
+    }
+    if (target && (event.target === target || target.contains(event.target))) reset();
+  }, true);
   $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
   const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
   // After the extension is reloaded/updated, scripts already on the page lose their
