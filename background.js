@@ -19,6 +19,20 @@ const CODE_SCHEMA = {
   properties: { code: { type: "STRING" }, changes: { type: "ARRAY", items: { type: "STRING" } } },
   required: ["code", "changes"]
 };
+// Validate the code helper's JSON reply. Returns { text: code, notes: [changes] } or throws.
+function parseCodeResult(raw) {
+  let data;
+  try { data = JSON.parse(raw); } catch { throw new Error("Could not read the corrected code. Please try again."); }
+  if (typeof data?.code !== "string") throw new Error("Could not read the corrected code. Please try again.");
+  // Models sometimes wrap code in markdown fences despite instructions; remove them.
+  const code = data.code.replace(/^\s*```[a-zA-Z0-9+]*[ \t]*\r?\n/, "").replace(/\r?\n?```\s*$/, "").trim();
+  if (!code) throw new Error("No corrected code returned. Please try again.");
+  const notes = (Array.isArray(data.changes) ? data.changes : [])
+    .filter(note => typeof note === "string" && note.trim())
+    .slice(0, 30)
+    .map(note => note.trim().slice(0, 300));
+  return { text: code, notes };
+}
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || !sender.tab || message?.type !== "bosscomm.correct") return;
   const mode = message.mode || "translate";
@@ -65,7 +79,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       const parts = candidate?.content?.parts;
       const text = (Array.isArray(parts) ? parts : []).filter(part => typeof part?.text === "string" && !part.thought).map(part => part.text).join("").trim();
       if (payload?.promptFeedback?.blockReason || candidate?.finishReason !== "STOP" || !text || text.length > 24000) throw new Error("No complete correction returned. Try a shorter message.");
-      return { text };
+      return isCode ? parseCodeResult(text) : { text };
     } catch (error) {
       if (controller.signal.aborted) throw new Error("Correction timed out. Please try again.");
       throw error;
