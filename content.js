@@ -40,7 +40,7 @@
     #heard { margin:6px 0 0; font-size:10px; } #scratch-label { margin-top:6px; font-size:10px; }
     #apply { padding:6px; border-radius:8px; font-size:11px; }
     #copy { padding:6px!important; margin-bottom:5px!important; border-radius:8px!important; font-size:11px; }
-  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="3000" placeholder="Type English or Roman Urdu…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Change to English (Alt + Shift + E)"><span class="symbol" aria-hidden="true">A↗</span><b>English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Roman Urdu (Alt + Shift + R)"><span class="symbol" aria-hidden="true">اردو</span><b>Roman</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Fix mistakes (Alt + Shift + F)"><span class="symbol" aria-hidden="true">✓</span><b>Fix</b><small>Isi zubaan mein theek aur behtar karein</small></button></div><button id="voice" aria-pressed="false" title="Speak Urdu → English">🎙 Voice</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Choose an action.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot"><b>Tip:</b> type !! to open, Esc to close. Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
+  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="3000" placeholder="Type English or Roman Urdu…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Change to English (Alt + Shift + E)"><span class="symbol" aria-hidden="true">A↗</span><b>English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Roman Urdu (Alt + Shift + R)"><span class="symbol" aria-hidden="true">اردو</span><b>Roman</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Fix mistakes (Alt + Shift + F)"><span class="symbol" aria-hidden="true">✓</span><b>Fix</b><small>Isi zubaan mein theek aur behtar karein</small></button><button id="code" class="action" title="C code: make the changes you ask for and fix errors (Alt + Shift + C)"><span class="symbol" aria-hidden="true">{ }</span><b>C code</b><small>Code theek karein</small></button></div><button id="voice" aria-pressed="false" title="Speak Urdu → English">🎙 Voice</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Choose an action.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot"><b>Tip:</b> type !! to open, Esc to close. Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
   document.documentElement.append(host);
   const $ = id => root.getElementById(id);
   let target = null, snapshot = "", revision = 0, busy = false;
@@ -205,7 +205,7 @@
   function voiceControls(listening) {
     $("voice").textContent = listening ? "■ Stop" : "🎙 Voice";
     $("voice").setAttribute("aria-pressed", String(listening));
-    $("fix").disabled = $("translate").disabled = $("roman").disabled = listening || busy;
+    $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = listening || busy;
   }
   $("voice").onclick = () => {
     if (voiceSession) { stopVoice(false); return; }
@@ -364,7 +364,7 @@
     if (!source.trim() || source.length > 3000) { $("status").textContent = "Enter a message of 1–3,000 characters."; return; }
     reset(); const requestRevision = revision;
     if (spokenText !== null) { $("heard").textContent = spokenText; $("heard").hidden = false; }
-    busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = true; $("status").textContent = mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
+    busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = true; $("status").textContent = mode === "code" ? "Checking your C code…" : mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
     try {
       const response = await askBackground({ type: "bosscomm.correct", text: source, mode });
       if (revision !== requestRevision || target !== field || !field.isConnected || read(field) !== snapshot) return;
@@ -374,11 +374,12 @@
       $("apply").hidden = field === $("scratch") || response.text === snapshot;
       $("status").textContent = response.text === snapshot ? "Looks good — no changes needed." : "Ready. Review your message below.";
     } catch (error) { if (revision === requestRevision) $("status").textContent = error.message || "Reload this page and try again."; }
-    finally { busy = false; $("voice").disabled = false; $("fix").disabled = $("translate").disabled = $("roman").disabled = false; }
+    finally { busy = false; $("voice").disabled = false; $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = false; }
   };
   $("fix").onclick = () => rewrite("correct");
   $("translate").onclick = () => rewrite("translate");
   $("roman").onclick = () => rewrite("roman");
+  $("code").onclick = () => rewrite("code");
   $("apply").onclick = () => {
     const field = target, text = $("result").value;
     if (!field?.isConnected || read(field) !== snapshot || !editable(field)) { reset(); $("status").textContent = "Your draft changed. Check it again."; return; }
@@ -396,6 +397,6 @@
     reset(); $("status").textContent = "Message updated. You’re ready to send.";
   };
   document.addEventListener("keydown", event => {
-    if (event.altKey && event.shiftKey && ["KeyE", "KeyF", "KeyR"].includes(event.code) && !event.isComposing && editable(event.target)) { event.preventDefault(); openPanel(); $({ KeyE: "translate", KeyF: "fix", KeyR: "roman" }[event.code]).click(); }
+    if (event.altKey && event.shiftKey && ["KeyE", "KeyF", "KeyR", "KeyC"].includes(event.code) && !event.isComposing && editable(event.target)) { event.preventDefault(); openPanel(); $({ KeyE: "translate", KeyF: "fix", KeyR: "roman", KeyC: "code" }[event.code]).click(); }
   }, true);
 })();
