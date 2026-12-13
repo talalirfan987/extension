@@ -34,6 +34,25 @@ async function panelText(page) {
   return out;
 }
 
+// Run fn (with `this` = the element) on an element inside the CLOSED shadow root, found by id via CDP.
+async function shadowCall(page, id, fn) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const { root } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true });
+    let found = null;
+    (function walk(n) {
+      if (found) return;
+      const attrs = n.attributes || [];
+      if (attrs[attrs.indexOf("id") + 1] === id && attrs.includes("id")) { found = n; return; }
+      for (const c of [...(n.children || []), ...(n.shadowRoots || [])]) walk(c);
+    })(root);
+    if (!found) return undefined;
+    const { object } = await cdp.send("DOM.resolveNode", { backendNodeId: found.backendNodeId });
+    const { result } = await cdp.send("Runtime.callFunctionOn", { objectId: object.objectId, functionDeclaration: fn.toString(), returnByValue: true });
+    return result.value;
+  } finally { await cdp.detach(); }
+}
+
 (async () => {
   const server = http.createServer((_, res) => { res.setHeader("Content-Type", "text/html"); res.end(PAGE); }).listen(0);
   const url = `http://localhost:${server.address().port}/`;
@@ -151,6 +170,41 @@ async function panelText(page) {
     t = await panelText(page);
     check("Fake key: shows an error message (no freeze)", /failed|connection|Gemini|response/i.test(t.status || "") && !/Finding the right/.test(t.status || ""), t.status);
     await page.screenshot({ path: path.join(OUT, "5-bad-key.png") });
+
+    // ---- C code helper, with Gemini's reply mocked inside the service worker (no real API call). ----
+    const fixedCode = '#include <stdio.h>\n\nint main(void) {\n    int a = 5;\n    int b = 10;\n    printf("%d %d\\n", a, b);\n    return 0;\n}';
+    await sw.evaluate(code => {
+      globalThis.__lastBody = null;
+      globalThis.fetch = async (url, init) => {
+        globalThis.__lastBody = init.body;
+        const text = JSON.stringify({ code, changes: ["Line 1: added #include <stdio.h>", "Line 2: added the missing semicolon", "Added variable b as requested"] });
+        return new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text }] } }] }), { status: 200, headers: { "Content-Type": "application/json" } });
+      };
+    }, fixedCode);
+    await page.fill("#msg", 'int main() {\n  int a = 5\n  printf("%d", a);\n}\nis mein b variable add karo');
+    await page.focus("#msg");
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type("!!");
+    await page.waitForTimeout(300);
+    await page.keyboard.press("Alt+Shift+KeyC");
+    await page.waitForTimeout(1500);
+    t = await panelText(page);
+    check("C code: status reports the changes", /Done: 3 changes/.test(t.status || ""), t.status);
+    const resultValue = await shadowCall(page, "result", function () { return this.value; });
+    check("C code: corrected code is shown", resultValue === fixedCode);
+    const notes = await shadowCall(page, "notes", function () { return [...this.children].map(li => li.textContent); });
+    check("C code: list of fixes is shown", Array.isArray(notes) && notes.length === 3, JSON.stringify(notes));
+    const wide = await page.evaluate(() => [...document.documentElement.children].find(e => e.tagName === "DIV" && e.style.zIndex === "2147483647").getBoundingClientRect().width);
+    check("C code: panel widens to show the code", wide > 300, `${wide}px`);
+    await page.screenshot({ path: path.join(OUT, "5b-c-code.png") });
+    const sentBody = JSON.parse(await sw.evaluate(() => globalThis.__lastBody));
+    const sentSource = JSON.parse(sentBody.contents[0].parts[0].text).source_message;
+    check("C code: the user's request is sent with the code", /is mein b variable add karo/.test(sentSource) && !sentSource.includes("!!"));
+    check("C code: asks Gemini for JSON with a fixes list", sentBody.generationConfig.responseMimeType === "application/json");
+    await shadowCall(page, "apply", function () { this.click(); });
+    await page.waitForTimeout(400);
+    check("C code: 'Use this message' puts the fixed code in the field", (await page.inputValue("#msg")) === fixedCode);
+    await page.keyboard.press("Escape");
 
     // Reload the extension while the page stays open (the classic "frozen after update" case).
     await sw.evaluate(() => chrome.runtime.reload()).catch(() => {});
