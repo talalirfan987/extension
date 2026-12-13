@@ -24,6 +24,22 @@
     @media(max-width:420px) { .box { padding:14px; border-radius:18px; } .actions { grid-template-columns:1fr; } .action { display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; padding:10px 12px; } .action .symbol { grid-row:1 / span 2; } .action b { margin:0; } textarea { min-height:90px; } }
     @media(max-height:560px) { .box { padding:12px; } textarea { min-height:70px; } .foot { display:none; } }
     @media(prefers-reduced-motion:reduce) { button { transition:none; } button:hover:not(:disabled) { transform:none; } }
+    /* Compact mode: a 100px menu. It widens only when there is text to read
+       (the page draft box, recognized speech, or a result). Placed last so it overrides the rules above. */
+    .box { width:100px; padding:8px; border-radius:14px; font-size:11px; line-height:1.3; }
+    .box:has(#scratch-area:not([hidden])), .box:has(#result:not([hidden])), .box:has(#heard:not([hidden])) { width:min(260px,calc(100vw - 32px)); }
+    .row { gap:4px; justify-content:space-between; } .identity, .action small, .foot { display:none; }
+    .mark { width:24px; height:24px; font-size:13px; border-radius:7px; }
+    #close { font-size:18px; padding:0 2px; line-height:1; }
+    .actions { grid-template-columns:1fr; gap:5px; margin-top:7px; }
+    .action { display:flex; align-items:center; gap:5px; padding:6px 7px; border-radius:9px; }
+    .action b { margin:0; font-size:11px; } .symbol { font-size:12px; min-width:16px; text-align:center; }
+    #voice { margin-top:5px; padding:6px; border-radius:9px; font-size:11px; }
+    #status { margin:6px 0 0; font-size:10px; overflow-wrap:anywhere; }
+    textarea { min-height:70px; margin:6px 0; padding:7px; font-size:12px; line-height:1.5; border-radius:8px; }
+    #heard { margin:6px 0 0; font-size:10px; } #scratch-label { margin-top:6px; font-size:10px; }
+    #apply { padding:6px; border-radius:8px; font-size:11px; }
+    #copy { padding:6px!important; margin-bottom:5px!important; border-radius:8px!important; font-size:11px; }
   </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="3000" placeholder="Type English or Roman Urdu…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Alt + Shift + E"><span class="symbol" aria-hidden="true">A ↗</span><b>Change to English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Alt + Shift + R"><span class="symbol" aria-hidden="true">اردو</span><b>Roman Urdu</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Alt + Shift + F"><span class="symbol" aria-hidden="true">✓</span><b>Fix mistakes</b><small>Isi zubaan mein theek aur behtar karein</small></button></div><button id="voice" aria-pressed="false">🎙 Speak Urdu → English</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Your words, just a little clearer.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot">Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
   document.documentElement.append(host);
   const $ = id => root.getElementById(id);
