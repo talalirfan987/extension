@@ -256,9 +256,10 @@
   document.addEventListener("focusin", event => {
     if (event.target === host) return;
     const field = editable(event.target);
-    if (!field) { target = null; reset(); collapsePanel(); return; }
-    if (field !== target) { target = field; reset(); }
-    openPanel();
+    const open = !$("panel").hidden;
+    if (!field) { target = null; if (open) { reset(); collapsePanel(); } return; }
+    // Remember the field, but only open the panel on the "!!" shortcut.
+    if (field !== target) { target = field; reset(); if (open) openPanel(); }
   }, true);
   document.addEventListener("input", event => { if (target && (event.target === target || target.contains(event.target))) reset(); }, true);
   $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
