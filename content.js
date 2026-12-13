@@ -40,7 +40,7 @@
     #heard { margin:6px 0 0; font-size:10px; } #scratch-label { margin-top:6px; font-size:10px; }
     #apply { padding:6px; border-radius:8px; font-size:11px; }
     #copy { padding:6px!important; margin-bottom:5px!important; border-radius:8px!important; font-size:11px; }
-  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="3000" placeholder="Type English or Roman Urdu…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Change to English (Alt + Shift + E)"><span class="symbol" aria-hidden="true">A↗</span><b>English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Roman Urdu (Alt + Shift + R)"><span class="symbol" aria-hidden="true">اردو</span><b>Roman</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Fix mistakes (Alt + Shift + F)"><span class="symbol" aria-hidden="true">✓</span><b>Fix</b><small>Isi zubaan mein theek aur behtar karein</small></button><button id="code" class="action" title="C code: make the changes you ask for and fix errors (Alt + Shift + C)"><span class="symbol" aria-hidden="true">{ }</span><b>C code</b><small>Code theek karein</small></button></div><button id="voice" aria-pressed="false" title="Speak Urdu → English">🎙 Voice</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Choose an action.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot"><b>Tip:</b> type !! to open, Esc to close. Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
+  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="12000" placeholder="Type English, Roman Urdu or C code…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Change to English (Alt + Shift + E)"><span class="symbol" aria-hidden="true">A↗</span><b>English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Roman Urdu (Alt + Shift + R)"><span class="symbol" aria-hidden="true">اردو</span><b>Roman</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Fix mistakes (Alt + Shift + F)"><span class="symbol" aria-hidden="true">✓</span><b>Fix</b><small>Isi zubaan mein theek aur behtar karein</small></button><button id="code" class="action" title="C code: make the changes you ask for and fix errors (Alt + Shift + C)"><span class="symbol" aria-hidden="true">{ }</span><b>C code</b><small>Code theek karein</small></button></div><button id="voice" aria-pressed="false" title="Speak Urdu → English">🎙 Voice</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Choose an action.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot"><b>Tip:</b> type !! to open, Esc to close. Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
   document.documentElement.append(host);
   const $ = id => root.getElementById(id);
   let target = null, snapshot = "", revision = 0, busy = false;
@@ -343,11 +343,12 @@
   const extensionAlive = () => { try { return Boolean(chrome.runtime?.id); } catch { return false; } };
   // Send a request to the background worker, but never wait forever: if the worker
   // was stopped or the reply is lost, the panel would otherwise stay stuck as "busy".
-  function askBackground(message) {
+  // timeoutMs must be longer than the background worker's own Gemini timeout (25s for chat, 45s for code).
+  function askBackground(message, timeoutMs = 40000) {
     if (!extensionAlive()) return Promise.reject(new Error(REFRESH_MESSAGE));
     let timer;
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error("ط did not respond. Refresh this page and try again.")), 40000);
+      timer = setTimeout(() => reject(new Error("ط did not respond. Refresh this page and try again.")), timeoutMs);
     });
     const request = Promise.resolve().then(() => chrome.runtime.sendMessage(message)).catch(error => {
       const text = String(error?.message || "");
@@ -361,12 +362,14 @@
     const field = target;
     snapshot = read(field);
     const source = spokenText === null ? snapshot : spokenText;
-    if (!source.trim() || source.length > 3000) { $("status").textContent = "Enter a message of 1–3,000 characters."; return; }
+    // C code can be longer than a chat message.
+    const maxLength = mode === "code" ? 12000 : 3000;
+    if (!source.trim() || source.length > maxLength) { $("status").textContent = `Enter a message of 1–${maxLength.toLocaleString("en-US")} characters.`; return; }
     reset(); const requestRevision = revision;
     if (spokenText !== null) { $("heard").textContent = spokenText; $("heard").hidden = false; }
     busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = true; $("status").textContent = mode === "code" ? "Checking your C code…" : mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
     try {
-      const response = await askBackground({ type: "bosscomm.correct", text: source, mode });
+      const response = await askBackground({ type: "bosscomm.correct", text: source, mode }, mode === "code" ? 60000 : 40000);
       if (revision !== requestRevision || target !== field || !field.isConnected || read(field) !== snapshot) return;
       if (response?.error) throw new Error(response.error);
       if (!response?.text) throw new Error("No correction received. Try again.");
