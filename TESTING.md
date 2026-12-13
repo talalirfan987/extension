@@ -25,7 +25,7 @@ npx playwright install chromium
 node tests/browser-smoke.cjs
 ```
 
-The invalid-key check sends one request with a fake key to Google. Screenshots are saved to your system temp folder under `tah-browser-smoke`.
+The invalid-key check sends one request with a fake key to Google. The C code check replaces `fetch` inside the extension's service worker with a fixed reply, so it sends nothing. Screenshots are saved to your system temp folder under `tah-browser-smoke`.
 
 Coverage includes:
 

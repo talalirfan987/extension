@@ -183,3 +183,16 @@ The assistant no longer appears on its own. There is no floating button, and foc
 - **Alt + Shift + E / F / R** in a message box still open the panel and run that action directly.
 
 `!!` is ignored in password fields. Because `!!` is the shortcut, typing two exclamation marks at the end of a message will open the panel instead of keeping them.
+
+
+## C code helper (1.6.0)
+
+ط can also fix C code and make the changes you ask for.
+
+1. Paste or write your C code in any text field (or in ط's own box on a page without one).
+2. Optionally write what you want changed, in English or Roman Urdu, above or below the code or as a comment. For example: `is mein sum ka function add karo` or `// make it read 10 numbers instead of 5`.
+3. Type **`!!`** to open ط, then click **{ } C code** (or press **Alt + Shift + C** in the field).
+4. ط returns the complete corrected code and a short list of every change: your requested changes and each error it fixed (missing semicolons or headers, wrong `printf`/`scanf` formats, out-of-bounds loops, uninitialized variables, memory leaks and similar).
+5. Review the code, then click **Use this message** to replace the field's text with the fixed code, or **Copy message**.
+
+C code can be up to 12,000 characters. The code and your request are sent to Google Gemini with your key, like other actions, so do not send confidential code you are not allowed to share. Always compile and test the result: the model can make mistakes, and the list of changes is its own description, not a compiler report.
