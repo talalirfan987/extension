@@ -29,7 +29,8 @@
   const $ = id => root.getElementById(id);
   let target = null, snapshot = "", revision = 0, busy = false;
   const topPage = window.top === window;
-  if (!topPage) host.style.display = "none";
+  // Stay invisible until the user types the "!!" shortcut (or uses Alt+Shift+E/F/R).
+  host.style.display = "none";
 
   function getSavedPosition() {
     try {
@@ -156,9 +157,9 @@
     if (host.style.left && host.style.left !== "auto") clampToScreen();
   }
   function collapsePanel() {
-    $("panel").hidden = true; $("launcher").hidden = false;
+    $("panel").hidden = true; $("launcher").hidden = true;
     $("launcher").setAttribute("aria-expanded", "false");
-    host.style.display = topPage ? "block" : "none";
+    host.style.display = "none";
     if (launcherPos) {
       host.style.left = `${launcherPos.left}px`;
       host.style.top = `${launcherPos.top}px`;
