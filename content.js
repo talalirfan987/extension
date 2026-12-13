@@ -311,6 +311,12 @@
     lastBang = 0; event.preventDefault();
     target = $("scratch"); reset(); openPanel(); target.focus();
   }, true);
+  // Clicking anywhere outside the panel closes it (clicks inside the closed shadow root
+  // still list `host` in the event path, so those are ignored).
+  document.addEventListener("pointerdown", event => {
+    if ($("panel").hidden || event.composedPath().includes(host)) return;
+    reset(); collapsePanel();
+  }, true);
   $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
   const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
   // After the extension is reloaded/updated, scripts already on the page lose their
