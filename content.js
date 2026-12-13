@@ -317,7 +317,10 @@
     if ($("panel").hidden || event.composedPath().includes(host)) return;
     reset(); collapsePanel();
   }, true);
-  $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
+  $("close").onclick = () => {
+    reset(); collapsePanel();
+    if (target?.isConnected && target !== $("scratch")) target.focus();
+  };
   const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
   // After the extension is reloaded/updated, scripts already on the page lose their
   // connection to it (chrome.runtime.id becomes undefined). Detect that instead of failing silently.
