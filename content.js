@@ -24,12 +24,33 @@
     @media(max-width:420px) { .box { padding:14px; border-radius:18px; } .actions { grid-template-columns:1fr; } .action { display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; padding:10px 12px; } .action .symbol { grid-row:1 / span 2; } .action b { margin:0; } textarea { min-height:90px; } }
     @media(max-height:560px) { .box { padding:12px; } textarea { min-height:70px; } .foot { display:none; } }
     @media(prefers-reduced-motion:reduce) { button { transition:none; } button:hover:not(:disabled) { transform:none; } }
-  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="3000" placeholder="Type English or Roman Urdu…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Alt + Shift + E"><span class="symbol" aria-hidden="true">A ↗</span><b>Change to English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Alt + Shift + R"><span class="symbol" aria-hidden="true">اردو</span><b>Roman Urdu</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Alt + Shift + F"><span class="symbol" aria-hidden="true">✓</span><b>Fix mistakes</b><small>Isi zubaan mein theek aur behtar karein</small></button></div><button id="voice" aria-pressed="false">🎙 Speak Urdu → English</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Your words, just a little clearer.</p><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot">Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
+    /* Compact mode: a 100px menu. It widens only when there is text to read
+       (the page draft box, recognized speech, or a result). Placed last so it overrides the rules above. */
+    .box { width:100px; padding:8px; border-radius:14px; font-size:11px; line-height:1.3; }
+    .box:has(#scratch-area:not([hidden])), .box:has(#result:not([hidden])), .box:has(#heard:not([hidden])) { width:min(260px,calc(100vw - 32px)); }
+    .row { gap:4px; justify-content:space-between; } .identity, .action small, .foot { display:none; }
+    .mark { width:24px; height:24px; font-size:13px; border-radius:7px; }
+    #close { font-size:18px; padding:0 2px; line-height:1; }
+    .actions { grid-template-columns:1fr; gap:5px; margin-top:7px; }
+    .action { display:flex; align-items:center; gap:5px; padding:6px 7px; border-radius:9px; }
+    .action b { margin:0; font-size:11px; } .symbol { font-size:12px; min-width:16px; text-align:center; }
+    #voice { margin-top:5px; padding:6px; border-radius:9px; font-size:11px; }
+    #status { margin:6px 0 0; font-size:10px; overflow-wrap:anywhere; }
+    textarea { min-height:70px; margin:6px 0; padding:7px; font-size:12px; line-height:1.5; border-radius:8px; }
+    #heard { margin:6px 0 0; font-size:10px; } #scratch-label { margin-top:6px; font-size:10px; }
+    #apply { padding:6px; border-radius:8px; font-size:11px; }
+    #copy { padding:6px!important; margin-bottom:5px!important; border-radius:8px!important; font-size:11px; }
+    /* C code results: monospace, wider panel, and a list of what was fixed. */
+    #result.code { font:12px/1.5 ui-monospace,Consolas,"Courier New",monospace; white-space:pre; overflow-wrap:normal; tab-size:4; min-height:160px; max-height:320px; }
+    .box:has(#result.code:not([hidden])) { width:min(440px,calc(100vw - 32px)); }
+    #notes { margin:6px 0 0; padding-left:16px; font-size:10px; color:#3d5c50; max-height:120px; overflow:auto; overflow-wrap:anywhere; } #notes li { margin:2px 0; }
+  </style><button id="launcher" aria-expanded="false" aria-controls="panel" aria-label="Open writing assistant" title="Drag to move, click to open">✦ ط</button><section id="panel" class="box" hidden aria-label="ط writing assistant"><div class="row"><span class="mark" aria-hidden="true">✦</span><div class="identity"><strong><span lang="ur" dir="rtl">ط</span></strong><span class="tag">A little help with words</span></div><button id="close" aria-label="Close assistant">×</button></div><div id="scratch-area" hidden><label id="scratch-label" for="scratch">Write or speak a message on any page</label><textarea id="scratch" dir="auto" maxlength="12000" placeholder="Type English, Roman Urdu or C code…"></textarea></div><div class="actions"><button id="translate" class="action primary" title="Change to English (Alt + Shift + E)"><span class="symbol" aria-hidden="true">A↗</span><b>English</b><small>English mein badlein</small></button><button id="roman" class="action" title="Roman Urdu (Alt + Shift + R)"><span class="symbol" aria-hidden="true">اردو</span><b>Roman</b><small>Roman Urdu mein badlein</small></button><button id="fix" class="action" title="Fix mistakes (Alt + Shift + F)"><span class="symbol" aria-hidden="true">✓</span><b>Fix</b><small>Isi zubaan mein theek aur behtar karein</small></button><button id="code" class="action" title="C code: make the changes you ask for and fix errors (Alt + Shift + C)"><span class="symbol" aria-hidden="true">{ }</span><b>C code</b><small>Code theek karein</small></button></div><button id="voice" aria-pressed="false" title="Speak Urdu → English">🎙 Voice</button><p id="heard" dir="auto" hidden></p><p id="status" role="status">Choose an action.</p><ul id="notes" hidden aria-label="What was changed"></ul><textarea id="result" aria-label="Suggested message" dir="auto" readonly hidden></textarea><button id="copy" hidden style="width:100%;margin-bottom:8px;border:1px solid #dce6e2;border-radius:10px;padding:9px;background:white;color:#214c3e">Copy message</button><button id="apply" hidden>Use this message ↗</button><p class="foot"><b>Tip:</b> type !! to open, Esc to close. Voice uses your browser’s speech service; recognized words go to Google for translation. The mic starts only when you click.</p></section>`;
   document.documentElement.append(host);
   const $ = id => root.getElementById(id);
   let target = null, snapshot = "", revision = 0, busy = false;
   const topPage = window.top === window;
-  if (!topPage) host.style.display = "none";
+  // Stay invisible until the user types the "!!" shortcut (or uses Alt+Shift+E/F/R).
+  host.style.display = "none";
 
   function getSavedPosition() {
     try {
@@ -156,9 +177,9 @@
     if (host.style.left && host.style.left !== "auto") clampToScreen();
   }
   function collapsePanel() {
-    $("panel").hidden = true; $("launcher").hidden = false;
+    $("panel").hidden = true; $("launcher").hidden = true;
     $("launcher").setAttribute("aria-expanded", "false");
-    host.style.display = topPage ? "block" : "none";
+    host.style.display = "none";
     if (launcherPos) {
       host.style.left = `${launcherPos.left}px`;
       host.style.top = `${launcherPos.top}px`;
@@ -186,9 +207,9 @@
     if (cancel) voiceControls(false);
   }
   function voiceControls(listening) {
-    $("voice").textContent = listening ? "■ Stop & translate" : "🎙 Speak Urdu → English";
+    $("voice").textContent = listening ? "■ Stop" : "🎙 Voice";
     $("voice").setAttribute("aria-pressed", String(listening));
-    $("fix").disabled = $("translate").disabled = $("roman").disabled = listening || busy;
+    $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = listening || busy;
   }
   $("voice").onclick = () => {
     if (voiceSession) { stopVoice(false); return; }
@@ -251,27 +272,87 @@
     return field;
   }
   const read = field => "value" in field ? field.value : field.innerText;
-  function reset() { stopVoice(); revision++; $("heard").hidden = true; $("result").hidden = true; $("copy").hidden = true; $("apply").hidden = true; $("status").textContent = "Your words, just a little clearer."; }
+  function reset() { stopVoice(); revision++; $("heard").hidden = true; $("result").hidden = true; $("copy").hidden = true; $("apply").hidden = true; $("notes").hidden = true; $("notes").replaceChildren(); $("result").classList.remove("code"); $("status").textContent = "Choose an action."; }
   document.addEventListener("focusin", event => {
     if (event.target === host) return;
     const field = editable(event.target);
-    if (!field) { target = null; reset(); collapsePanel(); return; }
-    if (field !== target) { target = field; reset(); }
-    openPanel();
+    const open = !$("panel").hidden;
+    if (!field) { target = null; if (open) { reset(); collapsePanel(); } return; }
+    // Remember the field, but only open the panel on the "!!" shortcut.
+    if (field !== target) { target = field; reset(); if (open) openPanel(); }
   }, true);
-  document.addEventListener("input", event => { if (target && (event.target === target || target.contains(event.target))) reset(); }, true);
-  $("close").onclick = () => { reset(); collapsePanel(); $("launcher").focus(); };
+
+  // "!!" shortcut: typing two exclamation marks opens the assistant.
+  const TRIGGER = "!!";
+  // Remove the "!!" the user just typed before the caret. Returns true if it was found.
+  function consumeTrigger(field) {
+    if ("value" in field) {
+      const end = field.selectionStart;
+      if (end == null || end !== field.selectionEnd || end < TRIGGER.length || field.value.slice(end - TRIGGER.length, end) !== TRIGGER) return false;
+      field.setSelectionRange(end - TRIGGER.length, end);
+      // execCommand keeps undo history and notifies frameworks (React etc.) like real typing.
+      if (!document.execCommand("delete")) {
+        field.setRangeText("", end - TRIGGER.length, end, "end");
+        field.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+      }
+      return true;
+    }
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount !== 1 || !selection.isCollapsed) return false;
+    const node = selection.anchorNode, offset = selection.anchorOffset;
+    if (!node || node.nodeType !== Node.TEXT_NODE || !field.contains(node) || offset < TRIGGER.length || node.data.slice(offset - TRIGGER.length, offset) !== TRIGGER) return false;
+    selection.setBaseAndExtent(node, offset - TRIGGER.length, node, offset);
+    document.execCommand("delete");
+    return true;
+  }
+  document.addEventListener("input", event => {
+    if (event.target === host) return;
+    if (event.inputType === "insertText" && !event.isComposing && event.data?.includes("!")) {
+      const field = editable(event.target);
+      if (field && consumeTrigger(field)) {
+        target = field; reset(); openPanel();
+        $("status").textContent = "Choose an action for your message.";
+        return;
+      }
+    }
+    if (target && (event.target === target || target.contains(event.target))) reset();
+  }, true);
+  // "!!" on a page without a text box opens the assistant with its own writing box.
+  let lastBang = 0;
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !$("panel").hidden && (event.target === host || (target && editable(event.target) === target))) {
+      reset(); collapsePanel(); return;
+    }
+    if (event.key !== "!" || !topPage || event.isComposing || event.target === host || !$("panel").hidden) return;
+    // Never react to typing inside any input, including password and search fields.
+    if (event.target instanceof Element && (event.target.closest("input, textarea, select, [contenteditable]") || event.target.isContentEditable)) return;
+    const now = Date.now();
+    if (now - lastBang > 800) { lastBang = now; return; }
+    lastBang = 0; event.preventDefault();
+    target = $("scratch"); reset(); openPanel(); target.focus();
+  }, true);
+  // Clicking anywhere outside the panel closes it (clicks inside the closed shadow root
+  // still list `host` in the event path, so those are ignored).
+  document.addEventListener("pointerdown", event => {
+    if ($("panel").hidden || event.composedPath().includes(host)) return;
+    reset(); collapsePanel();
+  }, true);
+  $("close").onclick = () => {
+    reset(); collapsePanel();
+    if (target?.isConnected && target !== $("scratch")) target.focus();
+  };
   const REFRESH_MESSAGE = "ط was updated or reloaded. Refresh this page (F5) and try again.";
   // After the extension is reloaded/updated, scripts already on the page lose their
   // connection to it (chrome.runtime.id becomes undefined). Detect that instead of failing silently.
   const extensionAlive = () => { try { return Boolean(chrome.runtime?.id); } catch { return false; } };
   // Send a request to the background worker, but never wait forever: if the worker
   // was stopped or the reply is lost, the panel would otherwise stay stuck as "busy".
-  function askBackground(message) {
+  // timeoutMs must be longer than the background worker's own Gemini timeout (25s for chat, 45s for code).
+  function askBackground(message, timeoutMs = 40000) {
     if (!extensionAlive()) return Promise.reject(new Error(REFRESH_MESSAGE));
     let timer;
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error("ط did not respond. Refresh this page and try again.")), 40000);
+      timer = setTimeout(() => reject(new Error("ط did not respond. Refresh this page and try again.")), timeoutMs);
     });
     const request = Promise.resolve().then(() => chrome.runtime.sendMessage(message)).catch(error => {
       const text = String(error?.message || "");
@@ -285,24 +366,35 @@
     const field = target;
     snapshot = read(field);
     const source = spokenText === null ? snapshot : spokenText;
-    if (!source.trim() || source.length > 3000) { $("status").textContent = "Enter a message of 1–3,000 characters."; return; }
+    // C code can be longer than a chat message.
+    const maxLength = mode === "code" ? 12000 : 3000;
+    if (!source.trim() || source.length > maxLength) { $("status").textContent = `Enter a message of 1–${maxLength.toLocaleString("en-US")} characters.`; return; }
     reset(); const requestRevision = revision;
     if (spokenText !== null) { $("heard").textContent = spokenText; $("heard").hidden = false; }
-    busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = true; $("status").textContent = mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
+    busy = true; $("voice").disabled = true; $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = true; $("status").textContent = mode === "code" ? "Checking your C code…" : mode === "translate" ? "Finding the right English words…" : mode === "roman" ? "Roman Urdu mein likh raha hoon…" : "Tidying up spelling and grammar…";
     try {
-      const response = await askBackground({ type: "bosscomm.correct", text: source, mode });
+      const response = await askBackground({ type: "bosscomm.correct", text: source, mode }, mode === "code" ? 60000 : 40000);
       if (revision !== requestRevision || target !== field || !field.isConnected || read(field) !== snapshot) return;
       if (response?.error) throw new Error(response.error);
       if (!response?.text) throw new Error("No correction received. Try again.");
       $("result").value = response.text; $("result").hidden = false; $("copy").hidden = false;
       $("apply").hidden = field === $("scratch") || response.text === snapshot;
       $("status").textContent = response.text === snapshot ? "Looks good — no changes needed." : "Ready. Review your message below.";
+      if (mode === "code") {
+        // Show what was changed or fixed. textContent only: model output is never rendered as HTML.
+        $("result").classList.add("code");
+        const notes = Array.isArray(response.notes) ? response.notes.filter(note => typeof note === "string") : [];
+        $("notes").replaceChildren(...notes.map(note => { const item = document.createElement("li"); item.textContent = note; return item; }));
+        $("notes").hidden = notes.length === 0;
+        $("status").textContent = notes.length ? `Done: ${notes.length} change${notes.length === 1 ? "" : "s"}. Review the code below.` : "No errors found. Your code looks good.";
+      }
     } catch (error) { if (revision === requestRevision) $("status").textContent = error.message || "Reload this page and try again."; }
-    finally { busy = false; $("voice").disabled = false; $("fix").disabled = $("translate").disabled = $("roman").disabled = false; }
+    finally { busy = false; $("voice").disabled = false; $("fix").disabled = $("translate").disabled = $("roman").disabled = $("code").disabled = false; }
   };
   $("fix").onclick = () => rewrite("correct");
   $("translate").onclick = () => rewrite("translate");
   $("roman").onclick = () => rewrite("roman");
+  $("code").onclick = () => rewrite("code");
   $("apply").onclick = () => {
     const field = target, text = $("result").value;
     if (!field?.isConnected || read(field) !== snapshot || !editable(field)) { reset(); $("status").textContent = "Your draft changed. Check it again."; return; }
@@ -320,6 +412,6 @@
     reset(); $("status").textContent = "Message updated. You’re ready to send.";
   };
   document.addEventListener("keydown", event => {
-    if (event.altKey && event.shiftKey && ["KeyE", "KeyF", "KeyR"].includes(event.code) && !event.isComposing && editable(event.target)) { event.preventDefault(); openPanel(); $({ KeyE: "translate", KeyF: "fix", KeyR: "roman" }[event.code]).click(); }
+    if (event.altKey && event.shiftKey && ["KeyE", "KeyF", "KeyR", "KeyC"].includes(event.code) && !event.isComposing && editable(event.target)) { event.preventDefault(); openPanel(); $({ KeyE: "translate", KeyF: "fix", KeyR: "roman", KeyC: "code" }[event.code]).click(); }
   }, true);
 })();
